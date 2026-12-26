@@ -4,3 +4,9 @@ __pycache__/
 .ruff_cache/
 .venv313/
 models/
+
+build/
+dist/
+*.spec
+DeskBloom.ico
+self-test.log
