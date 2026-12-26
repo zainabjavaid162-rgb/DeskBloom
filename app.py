@@ -18,16 +18,13 @@ def camera(stop, q, index):
     cap = None
     try:
         import cv2
-        import mediapipe as mp
+        from vision import Landmarks
         from PIL import Image
 
         cap = cv2.VideoCapture(index)
         if not cap.isOpened():
             raise RuntimeError("Check camera permission or try another camera.")
-        with (
-            mp.solutions.pose.Pose(model_complexity=1) as pose,
-            mp.solutions.face_mesh.FaceMesh() as mesh,
-        ):
+        with Landmarks(video=True) as landmarks:
             while not stop.is_set():
                 ok, img = cap.read()
                 if not ok:
@@ -37,17 +34,11 @@ def camera(stop, q, index):
                     cv2.resize(img, (640, round(h * 640 / w))), cv2.COLOR_BGR2RGB
                 )
                 h, w = rgb.shape[:2]
-                body = pose.process(rgb).pose_landmarks
-                faces = mesh.process(rgb).multi_face_landmarks
-                m = measurements(
-                    body.landmark if body else None,
-                    faces[0].landmark if faces else None,
-                    w,
-                    h,
-                )
+                body, face = landmarks.detect(rgb)
+                m = measurements(body, face, w, h)
                 if m:
                     a, b = [
-                        (int(body.landmark[i].x * w), int(body.landmark[i].y * h))
+                        (int(body[i].x * w), int(body[i].y * h))
                         for i in (11, 12)
                     ]
                     cv2.line(rgb, a, b, (175, 250, 196), 2)
@@ -57,7 +48,16 @@ def camera(stop, q, index):
                     q.put((m, Image.fromarray(cv2.flip(rgb, 1))))
                 stop.wait(0.035)
     except Exception as err:
-        q.put(str(err))
+        if not stop.is_set():
+            # Replace stale frame rather than block the worker on a full queue.
+            try:
+                q.get_nowait()
+            except queue.Empty:
+                pass
+            try:
+                q.put_nowait(str(err))
+            except queue.Full:
+                pass
     finally:
         if cap is not None:
             cap.release()

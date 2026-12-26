@@ -1,12 +1,12 @@
 # DeskBloom
 
-A single-person desktop webcam assistant built with Python, Tkinter, OpenCV and MediaPipe Pose and Face Mesh.
+A single-person desktop webcam assistant built with Python, Tkinter, OpenCV and MediaPipe Pose Landmarker and Face Landmarker (Tasks API).
 
 ## Windows quick start
 
-1. Extract the entire ZIP into a writable folder. Install 64-bit Python 3.12 or 3.11 from python.org with the Python launcher and Tcl/Tk.
-2. Double-click Start_DeskBloom.bat. The first launch downloads dependencies from PyPI into a local virtual environment. Keep the console open.
-3. Select Try demo for simulated readings or Start camera for live monitoring. Allow desktop camera access. If opening fails, close video meeting apps and try camera 1.
+1. Extract the entire ZIP into a writable folder. Install 64-bit Python 3.13 from python.org with the Python launcher and Tcl/Tk.
+2. Double-click Start_DeskBloom.bat. The first launch downloads dependencies from PyPI into a separate local .venv313 environment. Keep the console open.
+3. Select Try demo for simulated readings or Start camera for live monitoring. The first camera run downloads two versioned Google MediaPipe model files into models/; later runs use verified cached files. Allow desktop camera access. If opening fails, close video meeting apps and try camera 1.
 4. Sit comfortably upright facing a fixed camera. Keep eyes open and both shoulders visible. Click Set seated position. Repeat if the camera moves.
 5. Choose a reminder interval and break length. Minimize the app to continue working. Stop camera releases the device. Quitting clears totals.
 
@@ -20,10 +20,13 @@ Camera processing continues locally during a manual break with the preview hidde
 
 ## Development
 
-With Python 3.12, Tk and a desktop display, activate a virtual environment and run
+With Python 3.13, Tk and a desktop display, open Command Prompt in the extracted folder (not the Python prompt), then run
 
-    python -m pip install -r requirements.txt
-    python -m unittest
-    python app.py
+    py -3.13 -m venv .venv313
+    .venv313\Scripts\python.exe -m pip install -r requirements.txt
+    .venv313\Scripts\python.exe -m unittest
+    .venv313\Scripts\python.exe app.py
 
-Tests include a local Matplotlib sample photo. The app uses the models bundled with MediaPipe. For a manual check, calibrate, move out of view for a minute with the break length set to one minute, then return and check that the current timer restarted while the session total remained.
+Tests include a local Matplotlib sample photo. Tests exercise the MediaPipe Tasks image and video APIs; they use a local sample image, not your webcam. Run python vision.py to download and verify official model assets ahead of time. Camera images are processed locally and are never uploaded. For a manual check, calibrate, move out of view for a minute with the break length set to one minute, then return and check that the current timer restarted while the session total remained.
+
+For first-run troubleshooting, use the launcher again or delete only the local .venv313 directory and rerun it. Do not delete project files. The Windows 3.13 workflow checks dependencies and image/video inference; it cannot test a physical webcam.
