@@ -2,7 +2,20 @@
 
 A single-person desktop webcam assistant built with Python, Tkinter, OpenCV and MediaPipe Pose Landmarker and Face Landmarker (Tasks API).
 
-## Windows quick start
+## Windows download
+
+**[Download DeskBloom.exe for Windows x64](https://github.com/zainabjavaid162-rgb/DeskBloom/releases/latest/download/DeskBloom.exe)**
+
+Python and both camera models are bundled. No installer or command prompt is needed. The first launch may take a moment while Windows extracts the app to a temporary folder.
+
+1. Double-click **DeskBloom.exe**. Choose **Try demo** to explore the dashboard without a camera.
+2. For live tracking, choose **Start camera**. Allow desktop camera access in Windows if prompted.
+3. Sit upright with your eyes open and both shoulders in view. Click **Set seated position**.
+4. Pick a reminder interval and break duration, then minimize the app while you work. Click **Stop camera** to release the webcam.
+
+This is an unsigned build. Windows may show a reputation warning. Download only from the [official release page](https://github.com/zainabjavaid162-rgb/DeskBloom/releases/latest), which includes a SHA-256 checksum. The green Code button downloads the Python source.
+
+## Running from source on Windows
 
 1. Extract the entire ZIP into a writable folder. Install 64-bit Python 3.13 from python.org with the Python launcher and Tcl/Tk.
 2. Double-click Start_DeskBloom.bat. The first launch downloads dependencies from PyPI into a separate local .venv313 environment. Keep the console open.
@@ -30,3 +43,17 @@ With Python 3.13, Tk and a desktop display, open Command Prompt in the extracted
 Tests include a local Matplotlib sample photo. Tests exercise the MediaPipe Tasks image and video APIs; they use a local sample image, not your webcam. Run python vision.py to download and verify official model assets ahead of time. Camera images are processed locally and are never uploaded. For a manual check, calibrate, move out of view for a minute with the break length set to one minute, then return and check that the current timer restarted while the session total remained.
 
 For first-run troubleshooting, use the launcher again or delete only the local .venv313 directory and rerun it. Do not delete project files. The Windows 3.13 workflow checks dependencies and image/video inference; it cannot test a physical webcam.
+
+
+## Building the executable
+
+In a clean Windows x64 Python 3.13 environment with the source dependencies installed, run the following in PowerShell.
+
+```powershell
+python -m pip install pyinstaller==6.16.0
+python build_windows.py
+Start-Process .\dist\DeskBloom.exe -ArgumentList '--self-test' -Wait
+Get-Content self-test.log
+```
+
+The build verifies the two model downloads before packaging. The self-test opens the GUI and uses a sample image and simulated camera input. A real webcam is only needed for live use.
